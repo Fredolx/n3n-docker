@@ -1,0 +1,29 @@
+name: Build n3n image
+
+on:
+  schedule:
+    - cron: "17 5 * * 0" # every Sunday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/fredolx/n3n
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Log in to GHCR
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - name: Build and push
+        run: |
+          version=$(gh api repos/n42n/n3n/releases/latest --jq .tag_name)
+          docker build --pull --build-arg "VERSION=$version" \
+            --label "org.opencontainers.image.version=$version" \
+            -t "$IMAGE:$version" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"

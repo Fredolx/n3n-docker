@@ -1,0 +1,22 @@
+[Unit]
+Description=n3n Private Supernode
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=ghcr.io/fredolx/n3n:latest
+AutoUpdate=registry
+ContainerName=n3n
+# The image's default entrypoint is n3n-edge
+Entrypoint=/usr/sbin/n3n-supernode
+# Replace CHANGE_ME with a long random secret (18 characters at most)
+Exec=start -Oconnection.bind=7777 -Osupernode.community_file=/etc/n3n/community.list -Osupernode.federation=CHANGE_ME
+Volume=/data/Docker/n3n/data/community.list:/etc/n3n/community.list:ro
+PublishPort=9010:7777/udp
+
+[Service]
+Restart=always
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target
